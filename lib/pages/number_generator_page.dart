@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/number_button_widget.dart';
+
 class NumberGenerator extends StatefulWidget {
   const NumberGenerator({super.key});
 
@@ -10,9 +12,10 @@ class NumberGenerator extends StatefulWidget {
 }
 
 class _NumberGeneratorState extends State<NumberGenerator> {
+  // Random object
   final Random random = Random();
 
-  //variables
+  // Variables
   int leftNumber = 0;
   int rightNumber = 0;
 
@@ -22,6 +25,7 @@ class _NumberGeneratorState extends State<NumberGenerator> {
 
   bool gameOver = false;
 
+  // Generate random numbers
   void generateNumbers() {
     leftNumber = random.nextInt(100) + 1;
 
@@ -30,22 +34,22 @@ class _NumberGeneratorState extends State<NumberGenerator> {
     } while (leftNumber == rightNumber);
   }
 
-  // check user's selected number
+  // Check user's answer
   void checkAnswer(int selectedNumber) {
     if (gameOver) return;
 
     setState(() {
       round++;
 
-      int largeNumber = max(leftNumber, rightNumber);
+      int largerNumber = max(leftNumber, rightNumber);
 
-      // check answer
-      if (selectedNumber == largeNumber) {
+      if (selectedNumber == largerNumber) {
         correct++;
       } else {
         incorrect++;
       }
 
+      // Check 10 rounds
       if (round == 10) {
         gameOver = true;
       } else {
@@ -54,6 +58,7 @@ class _NumberGeneratorState extends State<NumberGenerator> {
     });
   }
 
+  // Reset game
   void resetGame() {
     setState(() {
       correct = 0;
@@ -65,6 +70,7 @@ class _NumberGeneratorState extends State<NumberGenerator> {
     });
   }
 
+  // Initialize random numbers
   @override
   void initState() {
     super.initState();
@@ -75,66 +81,91 @@ class _NumberGeneratorState extends State<NumberGenerator> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
+
+      // AppBar
       appBar: AppBar(
         title: const Text(
           "Number Generator",
-          style: TextStyle(fontWeight: .bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        backgroundColor: Colors.blue,
+        backgroundColor: Colors.deepPurple,
         foregroundColor: Colors.white,
       ),
+
       body: Center(
         child: Padding(
-          padding: const EdgeInsetsGeometry.all(20),
+          padding: const EdgeInsets.all(20),
 
           child: Column(
-            mainAxisAlignment: .center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Round counter
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: Colors.deepPurple,
-                child: Text(
-                  "$round/10",
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: .bold,
-                  ),
+              Text(
+                "Round: $round / 10",
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.deepPurple,
                 ),
               ),
+
               const SizedBox(height: 35),
 
               // Number buttons
               Row(
-                mainAxisAlignment: .spaceEvenly,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  numberButton(leftNumber, Colors.deepPurple),
+                  // Left number
+                  NumberButton(
+                    number: leftNumber,
+                    color: Colors.blue,
+                    gameOver: gameOver,
+                    onPressed: () {
+                      checkAnswer(leftNumber);
+                    },
+                  ),
 
-                  numberButton(rightNumber, Colors.orange),
+                  // Right number
+                  NumberButton(
+                    number: rightNumber,
+                    color: Colors.orange,
+                    gameOver: gameOver,
+                    onPressed: () {
+                      checkAnswer(rightNumber);
+                    },
+                  ),
                 ],
               ),
 
               const SizedBox(height: 40),
 
-              // correct score
+              // Result heading
+              const Text(
+                "Result",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 20),
+
+              // Correct score
               Text(
                 "Correct : $correct",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 22,
-                  fontWeight: .w600,
+                  fontWeight: FontWeight.w600,
                   color: Colors.green,
                 ),
               ),
 
               const SizedBox(height: 15),
 
+              // Incorrect score
               Text(
                 "Incorrect : $incorrect",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 22,
-                  fontWeight: .w600,
+                  fontWeight: FontWeight.w600,
                   color: Colors.red,
                 ),
               ),
@@ -147,11 +178,11 @@ class _NumberGeneratorState extends State<NumberGenerator> {
                   correct > incorrect
                       ? "You Win!"
                       : correct < incorrect
-                      ? "You Lose"
-                      : "Its a Draw!",
+                      ? "You Lose!"
+                      : "It's a Draw!",
                   style: const TextStyle(
                     fontSize: 30,
-                    fontWeight: .bold,
+                    fontWeight: FontWeight.bold,
                     color: Colors.deepPurple,
                   ),
                 )
@@ -179,33 +210,6 @@ class _NumberGeneratorState extends State<NumberGenerator> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget numberButton(int number, Color color) {
-    return SizedBox(
-      width: 120,
-      height: 130,
-
-      child: ElevatedButton(
-        onPressed: gameOver
-            ? null
-            : () {
-                checkAnswer(number);
-              },
-
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(15),
-          ),
-        ),
-        child: Text(
-          "$number",
-          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
         ),
       ),
     );
